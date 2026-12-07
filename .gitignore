@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Environment
+.env
+.env.local
+backend/.env
+frontend/.env
+
+# Build outputs
+frontend/dist/
+dist/
+build/
+
+# Private document storage & backups (never commit user data)
+backend/storage/documents/*
+!backend/storage/documents/.gitkeep
+backend/storage/backups/*
+!backend/storage/backups/.gitkeep
+backend/storage/temp/*
+!backend/storage/temp/.gitkeep
+
+# Logs & coverage
+*.log
+coverage/
+.DS_Store
+Thumbs.db
