@@ -3,6 +3,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { v4: uuidv4 } = require('uuid');
 const env = require('../config/env');
+const FileBlob = require('../models/FileBlob');
 
 const DOCUMENTS_DIR = path.resolve(env.storageRoot, 'documents');
 const BACKUPS_DIR = path.resolve(env.storageRoot, 'backups');
@@ -10,8 +11,12 @@ const TEMP_DIR = path.resolve(env.storageRoot, 'temp');
 
 function ensureStorageDirs() {
   for (const dir of [DOCUMENTS_DIR, BACKUPS_DIR, TEMP_DIR]) {
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
+    try {
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+    } catch {
+      // Serverless environments without writable root fall back to MongoDB FileBlob
     }
   }
 }
@@ -47,12 +52,54 @@ function savePrivateDocumentBuffer(buffer, extension) {
   };
 }
 
+async function savePrivateDocumentAsync(buffer, extension, mimeType = 'application/octet-stream') {
+  const safeExt = String(extension || 'bin')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+  const storageKey = `${uuidv4()}.${safeExt || 'bin'}`;
+  const checksumSha256 = crypto.createHash('sha256').update(buffer).digest('hex');
+
+  if (!env.isVercel) {
+    ensureStorageDirs();
+    const targetPath = resolveSafePath(DOCUMENTS_DIR, storageKey);
+    fs.writeFileSync(targetPath, buffer);
+  }
+
+  // Persist in private MongoDB FileBlob so stateless serverless deployments (Vercel) retain files across requests
+  await FileBlob.create({
+    key: storageKey,
+    kind: 'document',
+    mimeType,
+    data: buffer,
+  });
+
+  return {
+    storageKey,
+    checksumSha256,
+    sizeBytes: buffer.length,
+  };
+}
+
 function readPrivateDocumentPath(storageKey) {
   const targetPath = resolveSafePath(DOCUMENTS_DIR, storageKey);
   if (!fs.existsSync(targetPath)) {
     return null;
   }
   return targetPath;
+}
+
+async function readPrivateDocumentBufferAsync(storageKey) {
+  try {
+    const targetPath = resolveSafePath(DOCUMENTS_DIR, storageKey);
+    if (fs.existsSync(targetPath)) {
+      return fs.readFileSync(targetPath);
+    }
+  } catch {
+    // Fall back to MongoDB FileBlob
+  }
+  const blob = await FileBlob.findOne({ key: storageKey, kind: 'document' }).lean();
+  if (!blob || !blob.data) return null;
+  return Buffer.isBuffer(blob.data) ? blob.data : Buffer.from(blob.data.buffer || blob.data);
 }
 
 function deletePrivateDocument(storageKey) {
@@ -65,6 +112,11 @@ function deletePrivateDocument(storageKey) {
   } catch {
     return false;
   }
+}
+
+async function deletePrivateDocumentAsync(storageKey) {
+  deletePrivateDocument(storageKey);
+  await FileBlob.deleteOne({ key: storageKey, kind: 'document' });
 }
 
 function savePrivateBackupFile(fileName, contentString) {
@@ -80,12 +132,52 @@ function savePrivateBackupFile(fileName, contentString) {
   };
 }
 
+async function savePrivateBackupAsync(fileName, contentString) {
+  const safeName = path.basename(String(fileName || ''));
+  const buf = Buffer.from(contentString, 'utf8');
+  const checksumSha256 = crypto.createHash('sha256').update(buf).digest('hex');
+
+  if (!env.isVercel) {
+    ensureStorageDirs();
+    const targetPath = resolveSafePath(BACKUPS_DIR, safeName);
+    fs.writeFileSync(targetPath, buf);
+  }
+
+  await FileBlob.create({
+    key: safeName,
+    kind: 'backup',
+    mimeType: 'application/octet-stream',
+    data: buf,
+  });
+
+  return {
+    storageFile: safeName,
+    checksumSha256,
+    sizeBytes: buf.length,
+  };
+}
+
 function readPrivateBackupFile(fileName) {
   const targetPath = resolveSafePath(BACKUPS_DIR, fileName);
   if (!fs.existsSync(targetPath)) {
     return null;
   }
   return fs.readFileSync(targetPath, 'utf8');
+}
+
+async function readPrivateBackupAsync(fileName) {
+  try {
+    const targetPath = resolveSafePath(BACKUPS_DIR, fileName);
+    if (fs.existsSync(targetPath)) {
+      return fs.readFileSync(targetPath, 'utf8');
+    }
+  } catch {
+    // Fall back to MongoDB FileBlob
+  }
+  const blob = await FileBlob.findOne({ key: fileName, kind: 'backup' }).lean();
+  if (!blob || !blob.data) return null;
+  const buf = Buffer.isBuffer(blob.data) ? blob.data : Buffer.from(blob.data.buffer || blob.data);
+  return buf.toString('utf8');
 }
 
 module.exports = {
@@ -95,8 +187,13 @@ module.exports = {
   ensureStorageDirs,
   resolveSafePath,
   savePrivateDocumentBuffer,
+  savePrivateDocumentAsync,
   readPrivateDocumentPath,
+  readPrivateDocumentBufferAsync,
   deletePrivateDocument,
+  deletePrivateDocumentAsync,
   savePrivateBackupFile,
+  savePrivateBackupAsync,
   readPrivateBackupFile,
+  readPrivateBackupAsync,
 };

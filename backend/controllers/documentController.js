@@ -1,4 +1,3 @@
-const fs = require('fs');
 const path = require('path');
 const Document = require('../models/Document');
 const Share = require('../models/Share');
@@ -7,9 +6,9 @@ const Approval = require('../models/Approval');
 const DocumentRequest = require('../models/DocumentRequest');
 const { getOrCreatePolicy } = require('../services/policyService');
 const {
-  savePrivateDocumentBuffer,
-  readPrivateDocumentPath,
-  deletePrivateDocument,
+  savePrivateDocumentAsync,
+  readPrivateDocumentBufferAsync,
+  deletePrivateDocumentAsync,
 } = require('../services/storageService');
 const { authorizeDocumentAccess } = require('../services/accessService');
 const { recordAuditEvent } = require('../services/auditService');
@@ -115,7 +114,7 @@ async function createOrUploadDocument(req, res, next) {
       return res.status(400).json({ error: 'Please attach a file or provide document content' });
     }
 
-    const stored = savePrivateDocumentBuffer(buffer, ext);
+    const stored = await savePrivateDocumentAsync(buffer, ext, mimeType);
     const classification =
       req.body.classification || policy.documentPolicy?.defaultClassification || 'Internal';
     const status = req.body.status || 'Final';
@@ -355,8 +354,8 @@ async function streamDocument(req, res, next, mode = 'view') {
       return res.status(403).json({ error: authz.reason });
     }
 
-    const filePath = readPrivateDocumentPath(doc.storageKey);
-    if (!filePath) {
+    const fileBuffer = await readPrivateDocumentBufferAsync(doc.storageKey);
+    if (!fileBuffer) {
       return res.status(404).json({ error: 'Document binary not found in private storage' });
     }
 
@@ -392,8 +391,7 @@ async function streamDocument(req, res, next, mode = 'view') {
       `${mode === 'download' ? 'attachment' : 'inline'}; filename="${encodeURIComponent(doc.originalName)}"`
     );
 
-    const stream = fs.createReadStream(filePath);
-    stream.pipe(res);
+    res.send(fileBuffer);
   } catch (err) {
     next(err);
   }
@@ -429,7 +427,7 @@ async function deleteDocument(req, res, next) {
       { $set: { status: 'revoked', revokedAt: new Date(), revokedBy: req.user._id, revokeReason: 'Document deleted' } }
     );
 
-    deletePrivateDocument(doc.storageKey);
+    await deletePrivateDocumentAsync(doc.storageKey);
 
     await recordAuditEvent({
       category: 'user_activity',

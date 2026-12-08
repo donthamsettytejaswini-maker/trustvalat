@@ -12,7 +12,7 @@ const TrustedDevice = require('../models/TrustedDevice');
 const BackupRecord = require('../models/BackupRecord');
 const AuditLog = require('../models/AuditLog');
 const { encryptText, decryptText, BACKUP_KEY, sha256 } = require('../utils/crypto');
-const { savePrivateBackupFile, readPrivateBackupFile } = require('../services/storageService');
+const { savePrivateBackupAsync, readPrivateBackupAsync } = require('../services/storageService');
 const { recordAuditEvent } = require('../services/auditService');
 const { getOrCreatePolicy } = require('../services/policyService');
 
@@ -649,7 +649,7 @@ async function createBackup(req, res, next) {
     });
 
     const encryptedPayload = encryptText(snapshot, BACKUP_KEY);
-    const saved = savePrivateBackupFile(`${backupId}.enc`, encryptedPayload);
+    const saved = await savePrivateBackupAsync(`${backupId}.enc`, encryptedPayload);
 
     const record = await BackupRecord.create({
       organizationId: orgId,
@@ -699,7 +699,7 @@ async function verifyBackup(req, res, next) {
     });
     if (!record) return res.status(404).json({ error: 'Backup record not found' });
 
-    const raw = readPrivateBackupFile(record.storageFile);
+    const raw = await readPrivateBackupAsync(record.storageFile);
     if (!raw) {
       return res.status(404).json({ error: 'Backup archive missing from private storage' });
     }
@@ -749,7 +749,7 @@ async function restoreBackup(req, res, next) {
     });
     if (!record) return res.status(404).json({ error: 'Backup record not found' });
 
-    const raw = readPrivateBackupFile(record.storageFile);
+    const raw = await readPrivateBackupAsync(record.storageFile);
     if (!raw) return res.status(404).json({ error: 'Backup file missing' });
 
     const parsed = JSON.parse(decryptText(raw, BACKUP_KEY));

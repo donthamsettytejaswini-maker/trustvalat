@@ -6,7 +6,7 @@ const Document = require('../models/Document');
 const Share = require('../models/Share');
 const { connectDatabase, disconnectDatabase } = require('../config/db');
 const { getOrCreatePolicy } = require('../services/policyService');
-const { savePrivateDocumentBuffer } = require('../services/storageService');
+const { savePrivateDocumentAsync } = require('../services/storageService');
 const { recordAuditEvent } = require('../services/auditService');
 
 async function ensureSeedData() {
@@ -107,7 +107,7 @@ async function ensureSeedData() {
     'VALIDSHIELD ZERO-TRUST ARCHITECTURE SPECIFICATION\n\nConfidentiality: Confidential\nOwner: Alice Mercer\n\n1. Every document request is authorized server-side in real time.\n2. Access revocation takes effect immediately on the next request.',
     'utf8'
   );
-  const stored1 = savePrivateDocumentBuffer(doc1Buf, 'txt');
+  const stored1 = await savePrivateDocumentAsync(doc1Buf, 'txt', 'text/plain');
   const doc1 = await Document.create({
     title: 'Zero-Trust Architecture Spec 2026',
     originalName: 'zero-trust-architecture-2026.txt',
@@ -128,7 +128,7 @@ async function ensureSeedData() {
     'BOARD SECURITY AUDIT SUMMARY Q4\n\nClassification: Highly Confidential\nStrictly restricted to authorized recipients.',
     'utf8'
   );
-  const stored2 = savePrivateDocumentBuffer(doc2Buf, 'txt');
+  const stored2 = await savePrivateDocumentAsync(doc2Buf, 'txt', 'text/plain');
   await Document.create({
     title: 'Board Security Audit Summary Q4',
     originalName: 'board-security-audit-q4.txt',
