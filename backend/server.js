@@ -5,6 +5,11 @@ const { ensureStorageDirs } = require('./services/storageService');
 const { ensureSeedData } = require('./scripts/seed');
 
 async function startServer() {
+  if (!env.mongodbUri) {
+    throw new Error(
+      'MONGODB_URI environment variable is required. Set your MongoDB Atlas connection string.'
+    );
+  }
   ensureStorageDirs();
   await connectDatabase(env.mongodbUri);
   console.log('[ValidShield] Connected to MongoDB');

@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -32,7 +34,7 @@ function createApp() {
         if (!origin) return callback(null, true);
         if (
           env.allowedOrigins.includes(origin) ||
-          /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)
+          /^https:\/\/[a-z0-9-]+\.(vercel\.app|onrender\.com)$/i.test(origin)
         ) {
           return callback(null, true);
         }
@@ -65,9 +67,23 @@ function createApp() {
   app.use('/api', dashboardRoutes);
   app.use('/api', enterpriseRoutes);
 
-  app.use((_req, res) => {
+  app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'API endpoint not found' });
   });
+
+  // Serve built React SPA in unified production deployments (e.g. Render Web Service)
+  const frontendDistDir = path.resolve(__dirname, '../frontend/dist');
+  const frontendIndex = path.join(frontendDistDir, 'index.html');
+  if (env.nodeEnv === 'production' && fs.existsSync(frontendIndex)) {
+    app.use(express.static(frontendDistDir));
+    app.get('*', (_req, res) => {
+      res.sendFile(frontendIndex);
+    });
+  } else {
+    app.use((_req, res) => {
+      res.status(404).json({ error: 'API endpoint not found' });
+    });
+  }
 
   app.use(errorHandler);
 

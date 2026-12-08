@@ -5,6 +5,8 @@ const dotenv = require('dotenv');
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const isVercel = process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV);
+const isRender = Boolean(process.env.RENDER) || Boolean(process.env.RENDER_EXTERNAL_URL);
+const isCloud = isVercel || isRender;
 
 const vercelOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
@@ -12,12 +14,16 @@ const vercelOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_URL}`
   : null;
 
-const defaultClientUrl = process.env.CLIENT_URL || vercelOrigin || 'http://localhost:5173';
+const renderOrigin = process.env.RENDER_EXTERNAL_URL || null;
+
+const defaultClientUrl =
+  process.env.CLIENT_URL || renderOrigin || vercelOrigin || 'http://localhost:5173';
 
 const allowedOrigins = Array.from(
   new Set(
     [
       process.env.CLIENT_URL,
+      renderOrigin,
       vercelOrigin,
       process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
       'http://localhost:5173',
@@ -35,7 +41,7 @@ const env = {
   port: parseInt(process.env.PORT || '5000', 10),
   clientUrl: defaultClientUrl,
   allowedOrigins,
-  mongodbUri: process.env.MONGODB_URI || (isVercel ? '' : 'mongodb://127.0.0.1:27017/validshield'),
+  mongodbUri: process.env.MONGODB_URI || (isCloud ? '' : 'mongodb://127.0.0.1:27017/validshield'),
   jwtAccessSecret:
     process.env.JWT_ACCESS_SECRET || 'vs_fallback_dev_access_secret_change_in_prod_32bytes',
   jwtRefreshSecret:
@@ -51,6 +57,7 @@ const env = {
   rpName: process.env.RP_NAME || 'ValidShield Enterprise',
   rpId:
     process.env.RP_ID ||
+    process.env.RENDER_EXTERNAL_HOSTNAME ||
     process.env.VERCEL_PROJECT_PRODUCTION_URL ||
     process.env.VERCEL_URL ||
     'localhost',
