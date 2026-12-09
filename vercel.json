@@ -3,7 +3,7 @@
   "buildCommand": "npm install --prefix frontend --include=dev && npm run build --prefix frontend",
   "outputDirectory": "frontend/dist",
   "functions": {
-    "api/**/*.js": {
+    "api/index.js": {
       "maxDuration": 30,
       "includeFiles": "backend/**"
     }
@@ -23,6 +23,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index?__vs_path=$1"
+    },
     {
       "source": "/((?!api/|assets/).*)",
       "destination": "/index.html"
