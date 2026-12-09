@@ -15,11 +15,11 @@ export function Modal({ open, onClose, title, subtitle, children, footer, maxWid
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/55 backdrop-blur-[1px]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/75 backdrop-blur-sm">
       <div
-        className={`bg-white border border-surface-border rounded-xl shadow-modal w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden`}
+        className={`bg-navy-950/95 backdrop-blur-xl border border-sky-400/25 rounded-xl shadow-modal w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden text-slate-100`}
       >
-        <div className="px-5 py-4 bg-navy-900 text-white flex items-start justify-between gap-4">
+        <div className="px-5 py-4 bg-navy-900/90 border-b border-sky-400/20 text-white flex items-start justify-between gap-4">
           <div>
             <h3 className="text-base font-semibold">{title}</h3>
             {subtitle && <p className="text-xs text-slate-300 mt-0.5">{subtitle}</p>}
@@ -36,7 +36,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, maxWid
         <div className="p-5 overflow-y-auto vs-scrollbar flex-1">{children}</div>
 
         {footer && (
-          <div className="px-5 py-3.5 bg-surface-muted border-t border-surface-border flex items-center justify-end gap-2">
+          <div className="px-5 py-3.5 bg-navy-900/75 border-t border-sky-400/20 flex items-center justify-end gap-2">
             {footer}
           </div>
         )}
@@ -72,7 +72,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <p className="text-sm text-slate-700 leading-relaxed">{message}</p>
+      <p className="text-sm text-slate-200 leading-relaxed">{message}</p>
     </Modal>
   );
 }

@@ -1,14 +1,14 @@
 import React from 'react';
 
 const TONES = {
-  neutral: 'bg-slate-100 text-slate-700 border-slate-200',
-  navy: 'bg-navy-900 text-white border-navy-800',
-  teal: 'bg-teal-50 text-teal-800 border-teal-200',
-  emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  amber: 'bg-amber-50 text-amber-800 border-amber-200',
-  orange: 'bg-orange-50 text-orange-800 border-orange-200',
-  rose: 'bg-rose-50 text-rose-800 border-rose-200',
-  blue: 'bg-blue-50 text-blue-800 border-blue-200',
+  neutral: 'bg-slate-500/20 text-slate-200 border-slate-400/30',
+  navy: 'bg-navy-800/80 text-cyan-200 border-sky-400/35',
+  teal: 'bg-cyan-500/20 text-cyan-200 border-cyan-400/35',
+  emerald: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/35',
+  amber: 'bg-amber-500/20 text-amber-300 border-amber-400/35',
+  orange: 'bg-sky-500/20 text-sky-200 border-sky-400/40',
+  rose: 'bg-rose-500/20 text-rose-300 border-rose-400/35',
+  blue: 'bg-blue-500/20 text-blue-200 border-blue-400/35',
 };
 
 export function Badge({ children, tone = 'neutral', className = '' }) {

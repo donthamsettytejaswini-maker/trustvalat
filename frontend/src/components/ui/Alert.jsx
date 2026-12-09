@@ -2,10 +2,10 @@ import React from 'react';
 import { AlertTriangle, CheckCircle2, Info, ShieldAlert } from 'lucide-react';
 
 const STYLES = {
-  info: 'bg-sky-50 border-sky-200 text-sky-900',
-  success: 'bg-emerald-50 border-emerald-200 text-emerald-900',
-  warning: 'bg-amber-50 border-amber-200 text-amber-900',
-  error: 'bg-rose-50 border-rose-200 text-rose-900',
+  info: 'bg-sky-500/15 border-sky-400/35 text-sky-100',
+  success: 'bg-emerald-500/15 border-emerald-400/35 text-emerald-100',
+  warning: 'bg-amber-500/15 border-amber-400/35 text-amber-100',
+  error: 'bg-rose-500/15 border-rose-400/35 text-rose-100',
 };
 
 const ICONS = {
