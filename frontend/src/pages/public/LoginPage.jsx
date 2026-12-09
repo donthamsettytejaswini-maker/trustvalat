@@ -58,8 +58,8 @@ export function LoginPage() {
           <p className="text-xs text-slate-200 mt-1.5"></p>
         </div>
 
-        <div className="bg-white border border-surface-border rounded-2xl shadow-card overflow-hidden">
-          <div className="bg-navy-900 px-6 py-4 text-white">
+        <div className="bg-surface-card backdrop-blur-md border border-surface-border rounded-2xl shadow-modal overflow-hidden">
+          <div className="bg-navy-900/90 border-b border-sky-400/20 px-6 py-4 text-white">
             <h1 className="text-lg font-semibold flex items-center gap-2">
               <Lock className="w-4 h-4 text-cyan-300" />
               Enterprise Sign In
@@ -93,7 +93,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((s) => !s)}
-                className="absolute right-3 top-8 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-8 text-slate-400 hover:text-slate-200"
                 aria-label="Toggle password visibility"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -106,7 +106,7 @@ export function LoginPage() {
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
               />
-              <Link to="/forgot-password" className="text-xs font-medium text-sky-600 hover:underline">
+              <Link to="/forgot-password" className="text-xs font-medium text-cyan-300 hover:underline">
                 Forgot password?
               </Link>
             </div>
@@ -130,10 +130,10 @@ export function LoginPage() {
                     key={addr}
                     type="button"
                     onClick={() => quickFill(addr)}
-                    className="px-2.5 py-1.5 text-left rounded-lg border border-surface-border bg-surface-page hover:bg-surface-muted text-[11px]"
+                    className="px-2.5 py-1.5 text-left rounded-lg border border-surface-border bg-navy-900/75 hover:bg-navy-800 text-[11px] transition-colors"
                   >
-                    <div className="font-semibold text-navy-900">{label}</div>
-                    <div className="text-slate-500 truncate">{addr}</div>
+                    <div className="font-semibold text-white">{label}</div>
+                    <div className="font-mono text-slate-300 truncate">{addr}</div>
                   </button>
                 ))}
               </div>

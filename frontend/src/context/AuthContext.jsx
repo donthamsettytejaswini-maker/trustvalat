@@ -14,6 +14,9 @@ export function AuthProvider({ children }) {
   const refreshMe = useCallback(async () => {
     try {
       const { data } = await api.get('/auth/me');
+      if (!data || typeof data !== 'object' || !('user' in data)) {
+        throw new Error('Unexpected non-JSON API response');
+      }
       setUser(data.user);
       setOrganization(data.organization);
       setSession(data.session);
@@ -44,7 +47,12 @@ export function AuthProvider({ children }) {
   }, [refreshMe]);
 
   const login = async ({ email, password, rememberMe }) => {
-    const deviceFingerprint = sessionStorage.getItem('vs_device_fp') || undefined;
+    let deviceFingerprint;
+    try {
+      deviceFingerprint = window.sessionStorage?.getItem('vs_device_fp') || undefined;
+    } catch {
+      deviceFingerprint = undefined;
+    }
     const { data } = await api.post('/auth/login', {
       email,
       password,

@@ -14,6 +14,7 @@ export function getCsrfToken() {
 
 const api = axios.create({
   baseURL,
+  timeout: 12000,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -24,9 +25,15 @@ api.interceptors.request.use((config) => {
   if (csrfTokenInMemory) {
     config.headers['X-CSRF-Token'] = csrfTokenInMemory;
   }
-  const deviceFp = sessionStorage.getItem('vs_device_fp');
-  if (deviceFp) {
-    config.headers['X-Device-Fingerprint'] = deviceFp;
+  try {
+    const deviceFp = typeof window !== 'undefined' && window.sessionStorage
+      ? window.sessionStorage.getItem('vs_device_fp')
+      : null;
+    if (deviceFp) {
+      config.headers['X-Device-Fingerprint'] = deviceFp;
+    }
+  } catch {
+    // Ignore storage access errors when browser privacy settings block sessionStorage
   }
   return config;
 });

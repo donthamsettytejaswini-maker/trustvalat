@@ -1,6 +1,40 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+
+class AppErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, message: error?.message || 'Unexpected rendering error' };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center p-6 text-slate-100">
+          <div className="max-w-md w-full rounded-2xl border border-sky-400/25 bg-navy-950/90 backdrop-blur-md p-6 space-y-4 shadow-modal">
+            <h1 className="text-lg font-bold text-white">ValidShield UI Recovery</h1>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              The interface encountered a runtime error: <span className="font-mono text-rose-300">{this.state.message}</span>
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-semibold"
+            >
+              Reload Application
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 import { ToastProvider } from './context/ToastContext';
 import { ProtectedRoute, roleHomePath } from './routes/ProtectedRoute';
 import { PortalLayout } from './layouts/PortalLayout';
@@ -186,12 +220,14 @@ export function AppRoutes() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ToastProvider>
-        <AuthProvider>
-          <AppRoutes />
-        </AuthProvider>
-      </ToastProvider>
-    </BrowserRouter>
+    <AppErrorBoundary>
+      <BrowserRouter>
+        <ToastProvider>
+          <AuthProvider>
+            <AppRoutes />
+          </AuthProvider>
+        </ToastProvider>
+      </BrowserRouter>
+    </AppErrorBoundary>
   );
 }

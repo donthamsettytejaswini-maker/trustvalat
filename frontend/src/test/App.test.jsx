@@ -1,13 +1,22 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect } from 'vitest';
+import App from '../App';
 import { LandingPage } from '../pages/public/LandingPage';
 import { LoginPage } from '../pages/public/LoginPage';
 import { ToastProvider } from '../context/ToastContext';
 import { AuthProvider } from '../context/AuthContext';
 
 describe('ValidShield Frontend UI', () => {
+  it('renders full App without crashing on /login', async () => {
+    window.history.pushState({}, '', '/login');
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByText(/Enterprise Sign In/i)).toBeInTheDocument();
+    });
+  });
+
   it('renders ValidShield landing page with tagline and zero-trust guarantees', () => {
     render(
       <MemoryRouter>
