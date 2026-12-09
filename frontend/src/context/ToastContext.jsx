@@ -12,8 +12,12 @@ export function ToastProvider({ children }) {
 
   const addToast = useCallback(
     (message, type = 'info', durationMs = 4500) => {
+      const safeMsg =
+        message && typeof message === 'object' && !React.isValidElement(message)
+          ? message.message || message.error || message.code || JSON.stringify(message)
+          : String(message ?? '');
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [...prev, { id, message, type }]);
+      setToasts((prev) => [...prev, { id, message: safeMsg, type }]);
       if (durationMs > 0) {
         setTimeout(() => removeToast(id), durationMs);
       }

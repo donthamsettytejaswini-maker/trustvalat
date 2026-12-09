@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { KeyRound, Shield } from 'lucide-react';
-import api from '../../services/api';
+import api, { extractErrorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/FormControls';
@@ -32,7 +32,7 @@ export function ForgotPasswordPage() {
       }
       setStep('reset');
     } catch (err) {
-      setError(err.response?.data?.error || 'Request failed');
+      setError(extractErrorMessage(err, 'Request failed'));
     } finally {
       setLoading(false);
     }
@@ -47,7 +47,7 @@ export function ForgotPasswordPage() {
       addToast('Password reset successfully. All prior sessions revoked.', 'success');
       navigate('/login');
     } catch (err) {
-      setError(err.response?.data?.error || 'Reset failed');
+      setError(extractErrorMessage(err, 'Reset failed'));
     } finally {
       setLoading(false);
     }

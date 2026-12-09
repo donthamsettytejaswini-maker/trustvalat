@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Shield, UserPlus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { extractErrorMessage } from '../../services/api';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/FormControls';
 import { Alert } from '../../components/ui/Alert';
@@ -40,7 +41,7 @@ export function RegisterPage() {
       addToast('Account created securely', 'success');
       navigate(roleHomePath(res.user.role));
     } catch (err) {
-      setError(err.response?.data?.error || 'Registration failed');
+      setError(extractErrorMessage(err, 'Registration failed'));
     } finally {
       setSubmitting(false);
     }

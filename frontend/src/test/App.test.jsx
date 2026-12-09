@@ -3,6 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect } from 'vitest';
 import App from '../App';
+import { Alert } from '../components/ui/Alert';
+import { extractErrorMessage } from '../services/api';
 import { LandingPage } from '../pages/public/LandingPage';
 import { LoginPage } from '../pages/public/LoginPage';
 import { ToastProvider } from '../context/ToastContext';
@@ -43,5 +45,19 @@ describe('ValidShield Frontend UI', () => {
     expect(screen.getByPlaceholderText(/name@company\.io/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/Enter your password/i)).toBeInTheDocument();
     expect(screen.getByText(/Forgot password\?/i)).toBeInTheDocument();
+  });
+
+  it('safely renders Vercel {code, message} error objects without React error #31', () => {
+    const vercelErr = {
+      response: {
+        status: 404,
+        data: { error: { code: 'NOT_FOUND', message: 'The page could not be found' } },
+      },
+    };
+    const msg = extractErrorMessage(vercelErr, 'Fallback');
+    expect(msg).toBe('The page could not be found');
+
+    render(<Alert type="error">{vercelErr.response.data.error}</Alert>);
+    expect(screen.getByText(/The page could not be found/i)).toBeInTheDocument();
   });
 });

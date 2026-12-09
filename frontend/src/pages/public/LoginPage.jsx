@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Shield, Lock, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { extractErrorMessage } from '../../services/api';
 import { Button } from '../../components/ui/Button';
 import { Input, Checkbox } from '../../components/ui/FormControls';
 import { Alert } from '../../components/ui/Alert';
@@ -34,7 +35,7 @@ export function LoginPage() {
         navigate(roleHomePath(res.user.role));
       }
     } catch (err) {
-      setError(err.response?.data?.error || 'Authentication failed');
+      setError(extractErrorMessage(err, 'Authentication failed'));
     } finally {
       setSubmitting(false);
     }

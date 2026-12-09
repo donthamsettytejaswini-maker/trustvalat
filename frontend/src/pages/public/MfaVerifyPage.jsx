@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { startAuthentication } from '@simplewebauthn/browser';
 import { ShieldCheck, KeyRound, Smartphone, Fingerprint, Monitor } from 'lucide-react';
-import api from '../../services/api';
+import api, { extractErrorMessage } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Button } from '../../components/ui/Button';
@@ -31,7 +31,7 @@ export function MfaVerifyPage() {
       addToast('Multi-factor verification succeeded', 'success');
       navigate(roleHomePath(res.user?.role || user?.role));
     } catch (err) {
-      setError(err.response?.data?.error || 'MFA verification failed');
+      setError(extractErrorMessage(err, 'MFA verification failed'));
     } finally {
       setLoading(false);
     }
@@ -48,7 +48,7 @@ export function MfaVerifyPage() {
       addToast('FIDO2 Passkey verified', 'success');
       navigate(roleHomePath(data.user?.role || user?.role));
     } catch (err) {
-      setError(err.response?.data?.error || err.message || 'Passkey verification failed');
+      setError(extractErrorMessage(err, 'Passkey verification failed'));
     } finally {
       setLoading(false);
     }
